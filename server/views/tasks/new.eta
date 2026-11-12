@@ -1,0 +1,28 @@
+<% layout("../layouts/application", { header: it.t('views.tasks.edit.header') }) %>
+
+<form>
+    <div>
+        <label for="title"><%= it.t('views.tasks.title') %></label>
+        <input type="text" name="title">
+    </div>
+    <div>
+        <label for="description"><%= it.t('views.tasks.description') %></label>
+        <input type="text" name="description">
+    </div>
+    <div>
+        <label for="status"><%= it.t('views.tasks.status') %></label>
+        <input type="text" name="status">
+    </div>
+    <div>
+        <label for="executor"><%= it.t('views.tasks.executor') %></label>
+        <input type="text" name="executor">
+    </div>
+    <div>
+        <label for="labels"><%= it.t('views.tasks.') %></label>
+        <select name="labels" size="<% it.tasks.labels.length %>" multiple>
+            <% it.tasks.labels.forEach(label => { %>
+                <option value="<%= label.title %>"><%= label.title %></option>
+            <% }) %>
+        </select>
+    </div>
+</form>

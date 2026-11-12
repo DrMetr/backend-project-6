@@ -1,0 +1,21 @@
+<% layout("../layouts/application", { header: it.t('views.labels.header') }) %>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th><%= it.t('views.labels.id') %></th>
+      <th><%= it.t('views.labels.title') %></th>
+      <th><%= it.t('views.labels.createdAt') %></th>
+      <th><%= it.t('views.labels.actions') %></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% it.labels.forEach((label) => { %>
+    <tr>
+      <td><%= label.id %></td>
+      <td><%= label.title %></td>
+      <td><%= it.formatDate(label.createdAt) %></td>
+      <td><div class="flex flex-row"><button><%= it.t('views.labels.actionsField.edit') %></button><button><%= it.t('views.labels.actionsField.delete') %></div></td>
+    </tr>
+    <% }) %>
+  </tbody>
+</table>
