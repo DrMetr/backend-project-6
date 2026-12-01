@@ -1,20 +1,32 @@
 <% layout("../layouts/application", { header: it.t('views.labels.header') }) %>
+
+<a class="hover:underline cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" href="<%= it.route('newLabel') %>"><%= it.t('views.labels.new.newLabel') %></a>
+
 <table class="table table-striped">
   <thead>
     <tr>
-      <th><%= it.t('views.labels.id') %></th>
-      <th><%= it.t('views.labels.title') %></th>
-      <th><%= it.t('views.labels.createdAt') %></th>
-      <th><%= it.t('views.labels.actions') %></th>
+      <th class="px-3 py-3"><%= it.t('views.labels.id') %></th>
+      <th class="px-3 py-3"><%= it.t('views.labels.name') %></th>
+      <th class="px-3 py-3"><%= it.t('views.labels.createdAt') %></th>
+      <th class="px-3 py-3"><%= it.t('views.labels.actions') %></th>
     </tr>
   </thead>
   <tbody>
     <% it.labels.forEach((label) => { %>
     <tr>
-      <td><%= label.id %></td>
-      <td><%= label.title %></td>
-      <td><%= it.formatDate(label.createdAt) %></td>
-      <td><div class="flex flex-row"><button><%= it.t('views.labels.actionsField.edit') %></button><button><%= it.t('views.labels.actionsField.delete') %></div></td>
+      <td class="px-3 py-3"><%= label.id %></td>
+      <td class="px-3 py-3"><%= label.name %></td>
+      <td class="px-3 py-3"><%= it.formatDate(label.createdAt) %></td>
+      <td class="px-3 py-3">
+        <ul class="flex flex-row">
+          <li>
+            <a href="<%= "labels/" + label.id + "/edit" %>">Edit</a>
+          </li>
+          <li>
+            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `/labels/${label.id}/delete`}) %>
+          </li>
+        </ul>
+      </td>
     </tr>
     <% }) %>
   </tbody>

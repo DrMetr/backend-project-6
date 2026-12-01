@@ -1,33 +1,64 @@
-// @ts-check
-
-import _ from 'lodash';
-import i18next from 'i18next';
-import { users } from '../db/schema.js';
-import { create, validate } from '../lib/users.js';
+import _ from "lodash";
+import i18next from "i18next";
+import { users, tasks } from "../db/schema.js";
+import { create, validate, remove as removeUser } from "../lib/users.js";
+import { auth } from "../lib/auth.js";
+import { eq, or } from "drizzle-orm";
 
 export default (app) => {
   app
-    .get('/users', { name: 'users' }, async (_req, reply) => {
+    .get("/users", { name: "users" }, async (_req, reply) => {
       const allUsers = await app.db.select().from(users);
-      reply.render('users/index', { users: allUsers });
+      reply.render("users/index", { users: allUsers });
       return reply;
     })
-    .get('/users/new', { name: 'newUser' }, (_req, reply) => {
-      reply.render('users/new', { user: {} });
+    .get("/users/new", { name: "newUser" }, (_req, reply) => {
+      reply.render("users/new", { user: {} });
     })
-    .post('/users', async (req, reply) => {
+    .post("/users", async (req, reply) => {
       const data = req.body.data;
       const errors = await validate(app.db, data);
 
       if (!_.isEmpty(errors)) {
-        req.flash('error', i18next.t('flash.users.create.error'));
-        reply.render('users/new', { user: data, errors });
+        req.flash("error", i18next.t("flash.users.create.error"));
+        reply.render("users/new", { user: data, errors });
+
         return reply;
       }
 
       await create(app.db, data);
-      req.flash('info', i18next.t('flash.users.create.success'));
-      reply.redirect(app.reverse('root'));
+      req.flash("info", i18next.t("flash.users.create.success"));
+      reply.redirect(app.reverse("newSession"));
       return reply;
-    });
+    })
+    .delete(
+      "/users/:id/delete",
+      { name: "deleteUser", preHandler: auth(app) },
+      async (req, reply) => {
+        const id = Number(req.params.id);
+
+        if (id !== req.user.id) {
+          req.flash("error", i18next.t("flash.users.delete.authError"));
+          reply.redirect(app.reverse("users"));
+          return reply;
+        }
+
+        const connectedTasks = await app.db
+          .select()
+          .from(tasks)
+          .where(or(eq(tasks.creatorId, id), eq(tasks.executorId, id)));
+        if (connectedTasks.length > 0) {
+          req.flash("error", i18next.t("flash.users.delete.relatedTasksError"));
+          reply.redirect(app.reverse("users"));
+          return reply;
+        }
+        req.logOut();
+        req.flash("info", i18next.t("flash.session.delete.success"));
+        await removeUser(app.db, id);
+        req.flash("success", i18next.t("flash.users.delete.success"));
+        reply.redirect(app.reverse("users"));
+
+        return reply;
+      },
+    );
 };

@@ -1,0 +1,8 @@
+<% layout("../layouts/application", { header: it.t('views.labels.new.header') }) %>
+
+<div>
+   <form action="<%= it.route('labels') %>" method="post">
+        <%~ include("../mixins/input", { entity: it.label, viewsPath: "views.labels", propertyName: 'name', errors: it.errors, type: 'text' }) %>
+        <%~ include("../mixins/submit", { value: it.t('views.labels.new.submit') }) %>
+   </form>
+</div>

@@ -1,28 +1,46 @@
-<% layout("../layouts/application", { header: it.t('views.tasks.edit.header') }) %>
+<% layout("../layouts/application", { header: it.t('views.tasks.new.header') }) %>
 
-<form>
-    <div>
-        <label for="title"><%= it.t('views.tasks.title') %></label>
-        <input type="text" name="title">
-    </div>
-    <div>
-        <label for="description"><%= it.t('views.tasks.description') %></label>
-        <input type="text" name="description">
-    </div>
-    <div>
-        <label for="status"><%= it.t('views.tasks.status') %></label>
-        <input type="text" name="status">
-    </div>
-    <div>
-        <label for="executor"><%= it.t('views.tasks.executor') %></label>
-        <input type="text" name="executor">
-    </div>
-    <div>
-        <label for="labels"><%= it.t('views.tasks.') %></label>
-        <select name="labels" size="<% it.tasks.labels.length %>" multiple>
-            <% it.tasks.labels.forEach(label => { %>
-                <option value="<%= label.title %>"><%= label.title %></option>
-            <% }) %>
-        </select>
-    </div>
-</form>
+<div class="mx-auto max-w-md rounded bg-white p-8 shadow-sm">
+    <form action="<%= it.route('tasks') %>" method="post">
+        <%~ include("../mixins/input", { entity: it.task, viewsPath: "views.tasks", propertyName: 'name', errors: it.errors, type: 'text' }) %>
+        <div>
+            <label for="data_description"><%= it.t('views.tasks.new.description') %></label>
+            <textarea id="data_description" name="data[description]"><%= it.task?.description ?? '' %></textarea>
+        </div>
+
+        <div>
+            <label for="data_status"><%= it.t('views.tasks.new.status') %></label>
+            <select id="data_status" name="data[status]">
+                <% it.statuses.forEach(status => { %>
+                    <option value="<%= status.id %>" <%= String(it.task?.status) === String(status.id) ? 'selected' : '' %>>
+                        <%= status.name %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div>
+            <label for="data_executor"><%= it.t('views.tasks.new.executor') %></label>
+            <select id="data_executor" name="data[executor]">
+                <% it.users.forEach(user => { %>
+                    <option value="<%= user.id %>" <%= String(it.task?.executor) === String(user.id) ? 'selected' : '' %>>
+                        <%= user.firstName %> <%= user.lastName %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div>
+            <label for="data_labels"><%= it.t('views.tasks.new.labels') %></label>
+            <% const selected = [].concat(it.task?.labels ?? []).map(String) %>
+            <select id="data_labels" name="data[labels]" size="<%= it.labels.length %>" multiple>
+                <% it.labels.forEach(label => { %>
+                    <option value="<%= label.id %>" <%= selected.includes(String(label.id)) ? 'selected' : '' %>>
+                        <%= label.name %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+        <%~ include("../mixins/submit", { value: it.t('views.tasks.new.submit') }) %>
+    </form>
+</div>

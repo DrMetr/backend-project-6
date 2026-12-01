@@ -2,63 +2,193 @@
 
 export default {
   translation: {
-    appName: 'Fastify Boilerplate',
+    appName: "Task Manager",
     validation: {
-      required: 'Must not be empty',
+      required: "Must not be empty",
       users: {
-        emailTaken: 'This email is already registered',
-        passwordLength: 'Must be at least 3 characters',
+        emailTaken: "This email is already registered",
+        passwordLength: "Must be at least 3 characters",
+        nameLength: "Must be at least 1 characters long",
+      },
+      labels: {
+        nameLength: "Must be at least 1 characters long",
+      },
+      statuses: {
+        nameLength: "Must be at least 1 characters long",
+      },
+      tasks: {
+        nameLength: "Must be at least 1 characters long",
       },
     },
     flash: {
       session: {
         create: {
-          success: 'You are logged in',
-          error: 'Wrong email or password',
+          success: "You are logged in",
+          error: "Wrong email or password",
         },
         delete: {
-          success: 'You are logged out',
+          success: "You are logged out",
         },
       },
       users: {
         create: {
-          error: 'Failed to register',
-          success: 'User registered successfully',
+          error: "Failed to register",
+          success: "User registered successfully",
+        },
+        delete: {
+          error: "Can't delete a user",
+          authError: "Can't delete another user",
+          relatedTasksError:
+            "Can't delete a user while the user is connected to existing tasks",
+          success: "User deleted successfully",
         },
       },
-      authError: 'Access denied! Please login',
+      tasks: {
+        create: {
+          error: "Failed to create a task",
+          success: "Task created successfully",
+        },
+        delete: {
+          creatorError:
+            "Can't delete a task if the user authorized is not it's creator",
+          success: "Task deleted successfully",
+        },
+        edit: {
+          error: "Failed to edit a task",
+          success: "Task edited successfully",
+        },
+      },
+      labels: {
+        create: {
+          error: "Failed to create a label",
+          success: "Label created successfully",
+        },
+        delete: {
+          error: "Can't delete a label while it's connected to a task",
+          success: "Label deleted successfully",
+        },
+        edit: {
+          error: "Failed to edit a label",
+          success: "Label edited successfully",
+        },
+      },
+      statuses: {
+        create: {
+          error: "Failed to create a status",
+          success: "Status created successfully",
+        },
+        delete: {
+          error: "Can't delete a status while it's connected to a task",
+          success: "Status deleted successfully",
+        },
+      },
+      authError: "Access denied! Please login",
     },
     layouts: {
       application: {
-        users: 'Users',
-        signIn: 'Login',
-        signUp: 'Register',
-        signOut: 'Logout',
+        users: "Users",
+        statuses: "Statuses",
+        labels: "Labels",
+        tasks: "Tasks",
+        signIn: "Login",
+        signUp: "Register",
+        signOut: "Logout",
       },
     },
     views: {
       session: {
         new: {
-          signIn: 'Login',
-          submit: 'Login',
+          signIn: "Login",
+          submit: "Login",
         },
       },
       users: {
-        id: 'ID',
-        email: 'Email',
-        createdAt: 'Created at',
+        header: "Users",
+        id: "ID",
+        email: "Email",
+        fullName: "Full name",
+        firstName: "First name",
+        lastName: "Last name",
+        createdAt: "Created at",
+        password: "Password",
         new: {
-          submit: 'Register',
-          signUp: 'Register',
+          submit: "Register",
+          signUp: "Register",
+        },
+        actions: "Actions",
+      },
+      statuses: {
+        header: "Statuses",
+        id: "ID",
+        createdAt: "Created at",
+        name: "Title",
+        actions: "Actions",
+        new: {
+          newStatus: "Create a status",
+          header: "Status creation",
+          submit: "Submit",
+          name: "Title",
+        },
+      },
+      tasks: {
+        header: "Tasks",
+        id: "ID",
+        createdAt: "Created at",
+        name: "Title",
+        decription: "Description",
+        executor: "Executor",
+        creator: "Creator",
+        status: "Status",
+        actions: "Actions",
+        search: {
+          status: "Status",
+          creator: "Creator",
+          label: "Label",
+          search: "Search",
+          myTasks: "Show only my tasks",
+          show: "Show",
+        },
+        new: {
+          newTask: "Create a task",
+          header: "Task creation",
+          name: "Title",
+          description: "Description",
+          executor: "Executor",
+          creator: "Creator",
+          status: "Status",
+          labels: "Labels",
+          submit: "Submit",
+        },
+      },
+      labels: {
+        header: "Labels",
+        id: "ID",
+        createdAt: "Created at",
+        name: "Title",
+        actions: "Actions",
+        new: {
+          newLabel: "Create a label",
+          header: "Label creation",
+          name: "Title",
+          submit: "Submit",
+        },
+        edit: {
+          name: "Title",
+          header: "Edit label",
+          submit: "Submit",
         },
       },
       welcome: {
         index: {
-          hello: 'Hello from Hexlet!',
-          description: 'Online programming school',
-          more: 'Learn more',
+          hello: "Hello from Hexlet!",
+          description: "Online programming school",
+          more: "Learn more",
         },
       },
+    },
+    actions: {
+      delete: "Delete",
+      edit: "Edit",
     },
   },
 };

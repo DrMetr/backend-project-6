@@ -1,5 +1,9 @@
+<%
+   const styles = `cursor-pointer rounded ${it.color ?? 'bg-blue-600'} px-4 py-2 font-medium text-white hover:bg-blue-700}`
+%>
+
 <input
-  class="cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+  class="<%= styles %>"
   type="submit"
   value="<%= it.value %>"
 >

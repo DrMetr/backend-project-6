@@ -2,10 +2,14 @@
   "users": {
     "new": {
       "email": "malika_hodkiewicz75@live.com",
+      "firstName": "Malika",
+      "lastName": "Hodkiewisz",
       "password": "RLJvaIgPOnX5r03"
     },
     "existing": {
       "email": "lawrence.kulas87@outlook.com",
+      "firstName": "Lawrence",
+      "lastName": "Kulas",
       "password": "O6AvLIQL1cbzrre"
     }
   }

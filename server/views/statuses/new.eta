@@ -2,7 +2,7 @@
 
 <div>
    <form action="<%= it.route('statuses') %>" method="post">
-        <%~ include("../mixins/input", { entity: it.status, propertyName: it.t('views.status.new.title'), errors: it.errors, type: 'text' }) %>
-        <%~ include("../mixins/submit", { value: it.t('views.status.new.submit') }) %>
+        <%~ include("../mixins/input", { entity: it.status, viewsPath: "views.statuses", propertyName: 'name', errors: it.errors, type: 'text' }) %>
+        <%~ include("../mixins/submit", { value: it.t('views.statuses.new.submit') }) %>
    </form>
 </div>

@@ -1,47 +1,70 @@
 <% layout("../layouts/application", { header: it.t('views.tasks.header') } ) %>
 
-<button><%= it.t('views.tasks.newButton')%></button>
-<form>
-    <div>
+<a class="hover:underline cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" href="<%= it.route('newTask') %>"><%= it.t('views.tasks.new.newTask') %></a>
+
+<form class="flex flex-col bg-white cursor-pointer rounded px-3 py-3">
+    <div class="flex flex-row px-3 py-3">
+      <div class="flex flex-col px-3 py-3">
         <label><%= it.t('views.tasks.search.status') %></label>
         <select>
-            <% it.statusSearchOptions.forEach((status) => { %>
-                <option><%= status.title %></option>
+            <% it.statuses.forEach((status) => { %>
+                <option><%= status.name %></option>
             <% }) %>
         </select>
-        <label><%= it.t('views.tasks.search.author') %></label>
+      </div>
+      <div class="flex flex-col px-3 py-3">
+        <label><%= it.t('views.tasks.search.creator') %></label>
         <select>
-            <% it.authorSearchOptions.forEach((author) => { %>
-                <option>author.fullname</option>
+            <% it.users.forEach((user) => { %>
+                <option><%= user.firstName + " " + user.lastName %></option>
             <% }) %>
         </select>
+      </div >
+      <div class="flex flex-col px-3 py-3">
         <label><%= it.t('views.tasks.search.label') %></label>
         <select>
-            <% it.labelSearchOptions.forEach((label) => { %>
-                <option>label.title</option>
+            <% it.labels.forEach((label) => { %>
+                <option><%= label.name %></option>
             <% }) %>
         </select>
+      </div>
     </div>
+    <div class="flex flex-row-reverse">
+      <label for="showOnlyMine"><%= it.t('views.tasks.search.myTasks') %></label>
+      <input name="showOnlyMine" type="checkbox" ></input>
+   </div>
+     <%~ include("../mixins/submit", { value: it.t('views.tasks.search.show') }) %>
 </form>
 <table class="table table-striped">
   <thead>
     <tr>
-      <th><%= it.t('views.tasks.id') %></th>
-      <th><%= it.t('views.tasks.createdAt') %></th>
-      <th><%= it.t('views.tasks.actions') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.id') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.name') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.status') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.creator') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.executor') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.createdAt') %></th>
+      <th class="px-3 py-3"><%= it.t('views.tasks.actions') %></th>
     </tr>
   </thead>
   <tbody>
     <% it.tasks.forEach((task) => { %>
     <tr>
-      <td><%= task.id %></td>
-      <td><%= task.title %></td>
-      <td><%= it.formatDate(task.createdAt) %></td>
+      <td class="px-3 py-3"><%= task.id %></td>
+      <td class="px-3 py-3"><a class="hover:underline" href="/tasks/<%= task.id %>"><%= task.name %></a></td>
+      <td class="px-3 py-3"><%= task.status ? task.status.name : "—" %></td>
+      <td class="px-3 py-3"><%= task.creator ? `${task.creator.firstName} ${task.creator.lastName}`: "—" %></td>
+      <td class="px-3 py-3"><%= task.executor ? `${task.executor.firstName} ${task.executor.lastName}`: "—" %></td>
+      <td class="px-3 py-3"><%= it.formatDate(task.createdAt) %></td>
       <td>
-        <div class="flex flex-row">
-            <button><%= it.t('views.tasks.actionsField.edit') %></button>
-            <button><%= it.t('views.tasks.actionsField.delete') %></button>
-        </div>
+          <ul class="flex flex-row">
+          <li>
+            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600", value: it.t('actions.edit'), method: "get", action: `tasks/${task.id}/edit`}) %>
+          </li>
+          <li>
+            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `tasks/${task.id}/delete`}) %>
+          </li>
+        </ul>
       </td>
     </tr>
     <% }) %>

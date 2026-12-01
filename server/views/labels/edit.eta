@@ -1,0 +1,8 @@
+<% layout("../layouts/application", { header: it.t('views.labels.header') }) %>
+
+<form action="<%= "labels/" + it.label.id + "/edit" %>" method="post">
+  <input type="hidden" name="_method" value="patch">
+  <%~ include("../mixins/input", { entity: it.label, propertyName: 'name', errors: it.errors, type: 'text' }) %>
+  <input class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"
+         type="submit" value="<%= it.t('actions.edit') %>">
+</form>
