@@ -1,7 +1,7 @@
 import _ from "lodash";
 import i18next from "i18next";
 import { labels, tasksToLabels } from "../db/schema.js";
-import { create, validate, remove, findById } from "../lib/labels.js";
+import { create, validate, remove, findById, edit } from "../lib/labels.js";
 import { auth } from "../lib/auth.js";
 import { eq } from "drizzle-orm";
 
@@ -54,6 +54,7 @@ export default (app) => {
       async (req, reply) => {
         const data = req.body.data;
         const errors = await validate(app.db, data);
+        const id = Number(req.params.id);
 
         if (!_.isEmpty(errors)) {
           req.flash("error", i18next.t("flash.labels.edit.error"));
@@ -65,7 +66,7 @@ export default (app) => {
           return reply;
         }
 
-        await edit(app.db, data);
+        await edit(app.db, data, id);
         req.flash("info", i18next.t("flash.labels.edit.success"));
         reply.redirect(app.reverse("labels"));
         return reply;

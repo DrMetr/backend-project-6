@@ -1,0 +1,11 @@
+<% layout("../layouts/application", { header: it.t('views.users.edit.header') }) %>
+
+<form action="" method="post">
+  <input type="hidden" name="_method" value="patch">
+  <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'firstName', errors: it.errors, type: 'text' }) %>
+    <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'lastName', errors: it.errors, type: 'text' }) %>
+    <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'email', errors: it.errors, type: 'text' }) %>
+    <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'password', errors: it.errors, type: 'password' }) %>
+  <input class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"
+         type="submit" value="<%= it.t('actions.edit') %>">
+</form>

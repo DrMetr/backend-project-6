@@ -7,25 +7,20 @@ import {
 } from "drizzle-orm/pg-core";
 import { defineRelations } from "drizzle-orm";
 
-const timestamps = {
+const timestampAndId = {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at")
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
 };
 
 export const users = pgTable("users", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
   email: text("email").notNull().unique(),
   passwordDigest: text("password_digest").notNull(),
   firstName: text("first_name"),
   lastName: text("last_name"),
-  ...timestamps,
+  ...timestampAndId,
 });
 
 export const tasks = pgTable("tasks", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
   description: text("description"),
   statusId: integer("status_id").references(() => statuses.id, {
@@ -33,19 +28,17 @@ export const tasks = pgTable("tasks", {
   }),
   creatorId: integer("creator_id").references(() => users.id),
   executorId: integer("executor_id").references(() => users.id),
-  ...timestamps,
+  ...timestampAndId,
 });
 
 export const statuses = pgTable("statuses", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull().unique(),
-  ...timestamps,
+  ...timestampAndId,
 });
 
 export const labels = pgTable("labels", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull().unique(),
-  ...timestamps,
+  ...timestampAndId,
 });
 
 export const tasksToLabels = pgTable(

@@ -8,16 +8,16 @@ export default {
       users: {
         emailTaken: "This email is already registered",
         passwordLength: "Must be at least 3 characters",
-        nameLength: "Must be at least 1 characters long",
+        nameLength: "Must be at least 1 character long",
       },
       labels: {
-        nameLength: "Must be at least 1 characters long",
+        nameLength: "Must be at least 1 character long",
       },
       statuses: {
-        nameLength: "Must be at least 1 characters long",
+        nameLength: "Must be at least 1 character long",
       },
       tasks: {
-        nameLength: "Must be at least 1 characters long",
+        nameLength: "Must be at least 1 character long",
       },
     },
     flash: {
@@ -34,6 +34,11 @@ export default {
         create: {
           error: "Failed to register",
           success: "User registered successfully",
+        },
+        edit: {
+          authError: "Can't edit another user",
+          error: "Failed to edit a user",
+          success: "User edited successfully",
         },
         delete: {
           error: "Can't delete a user",
@@ -56,6 +61,7 @@ export default {
         edit: {
           error: "Failed to edit a task",
           success: "Task edited successfully",
+          authError: "Can't edit another user's task",
         },
       },
       labels: {
@@ -80,6 +86,10 @@ export default {
         delete: {
           error: "Can't delete a status while it's connected to a task",
           success: "Status deleted successfully",
+        },
+        edit: {
+          error: "Failed to edit a status",
+          success: "Status edited successfully",
         },
       },
       authError: "Access denied! Please login",
@@ -115,6 +125,11 @@ export default {
           submit: "Register",
           signUp: "Register",
         },
+        edit: {
+          name: "Title",
+          header: "Edit user",
+          submit: "Submit",
+        },
         actions: "Actions",
       },
       statuses: {
@@ -128,6 +143,11 @@ export default {
           header: "Status creation",
           submit: "Submit",
           name: "Title",
+        },
+        edit: {
+          name: "Title",
+          header: "Edit status",
+          submit: "Submit",
         },
       },
       tasks: {
@@ -157,6 +177,11 @@ export default {
           creator: "Creator",
           status: "Status",
           labels: "Labels",
+          submit: "Submit",
+        },
+        edit: {
+          name: "Title",
+          header: "Edit task",
           submit: "Submit",
         },
       },

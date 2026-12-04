@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import i18next from "i18next";
 import { tasks, tasksToLabels } from "../db/schema.js";
 
@@ -28,6 +28,40 @@ export const create = async (
       await tr
         .insert(tasksToLabels)
         .values(labelIds.map((labelId) => ({ taskId: task.id, labelId })));
+    }
+
+    return { ...task, labels: labelIds };
+  });
+};
+
+export const edit = async (
+  db,
+  { name, labels, status, creator, executor, description },
+  id,
+) => {
+  const labelsProvided = labels !== undefined;
+  const labelIds = labelsProvided ? [].concat(labels).map(Number) : [];
+  return db.transaction(async (tr) => {
+    const [task] = await tr
+      .update(tasks)
+      .set({
+        name: name ?? undefined,
+        statusId: Number(status) ?? undefined,
+        executorId: Number(executor) ?? undefined,
+        description: description ?? undefined,
+        labels: undefined,
+      })
+      .where(eq(tasks.id, id))
+      .returning();
+
+    if (labelsProvided) {
+      await tr.delete(tasksToLabels).where(eq(tasksToLabels.taskId, id));
+
+      if (labelIds.length > 0) {
+        await tr
+          .insert(tasksToLabels)
+          .values(labelIds.map((labelId) => ({ taskId: task.id, labelId })));
+      }
     }
 
     return { ...task, labels: labelIds };

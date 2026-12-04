@@ -9,6 +9,9 @@ export const findById = async (db, id) => {
 
 export const create = (db, { name }) => db.insert(labels).values({ name });
 
+export const edit = (db, { name }, id) =>
+  db.update(labels).set({ name }).where(eq(labels.id, id));
+
 export const remove = async (db, id) =>
   await db.delete(labels).where(eq(labels.id, id)).returning();
 /**

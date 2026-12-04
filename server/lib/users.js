@@ -15,6 +15,12 @@ export const findById = async (db, id) => {
   return user;
 };
 
+export const edit = (db, { email, firstName, lastName, password }, id) =>
+  db
+    .update(users)
+    .set({ email, firstName, lastName, passwordDigest: encrypt(password) })
+    .where(eq(users.id, id));
+
 export const verifyPassword = (user, password) =>
   encrypt(password) === user.passwordDigest;
 
@@ -31,7 +37,7 @@ export const remove = async (db, id) => {
 /**
  * Возвращает ошибки в виде { поле: [{ message }] }, пустой объект означает валидные данные.
  */
-export const validate = async (db, data) => {
+export const validate = async (db, data, isEdit = false) => {
   const errors = {};
   const email = data?.email ?? "";
   const password = data?.password ?? "";
@@ -48,7 +54,7 @@ export const validate = async (db, data) => {
 
   if (email.length === 0) {
     errors.email = [{ message: i18next.t("validation.required") }];
-  } else if (await findByEmail(db, email)) {
+  } else if ((await findByEmail(db, email)) && !isEdit) {
     errors.email = [{ message: i18next.t("validation.users.emailTaken") }];
   }
 

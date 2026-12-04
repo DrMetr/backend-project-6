@@ -20,12 +20,12 @@
       <td>
         <div class="flex flex-row">
           <ul class="flex flex-row">
-          <li>
-            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600", value: it.t('actions.edit'), method: "get", action: `statuses/${status.id}/edit`}) %>
-          </li>
-          <li>
-            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `statuses/${status.id}/delete`}) %>
-          </li>
+            <li>
+              <a href="<%= "statuses/" + status.id + "/edit" %>" class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
+            </li>
+            <li>
+              <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `statuses/${status.id}/delete`}) %>
+            </li>
         </ul>
         </div>
       </td>

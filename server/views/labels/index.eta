@@ -20,7 +20,7 @@
       <td class="px-3 py-3">
         <ul class="flex flex-row">
           <li>
-            <a href="<%= "labels/" + label.id + "/edit" %>">Edit</a>
+            <a href="<%= "labels/" + label.id + "/edit" %>" class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
           </li>
           <li>
             <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `/labels/${label.id}/delete`}) %>

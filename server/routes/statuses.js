@@ -2,7 +2,7 @@ import _ from "lodash";
 import { eq } from "drizzle-orm";
 import i18next from "i18next";
 import { statuses, tasks } from "../db/schema.js";
-import { create, validate, remove, findById } from "../lib/statuses.js";
+import { create, validate, remove, findById, edit } from "../lib/statuses.js";
 import { auth } from "../lib/auth.js";
 
 export default (app) => {
@@ -23,6 +23,15 @@ export default (app) => {
         reply.render("statuses/new", { status: {} });
       },
     )
+    .get(
+      "/statuses/:id/edit",
+      { name: "editStatus", preHandler: auth(app) },
+      async (req, reply) => {
+        const status = await findById(app.db, Number(req.params.id));
+        reply.render("statuses/edit", { status });
+        return reply;
+      },
+    )
     .post("/statuses", { preHandler: auth(app) }, async (req, reply) => {
       const data = req.body.data;
       const errors = await validate(app.db, data);
@@ -39,6 +48,30 @@ export default (app) => {
       reply.redirect(app.reverse("statuses"));
       return reply;
     })
+    .patch(
+      "/statuses/:id/edit",
+      { preHandler: auth(app) },
+      async (req, reply) => {
+        const data = req.body.data;
+        const errors = await validate(app.db, data);
+        const id = Number(req.params.id);
+
+        if (!_.isEmpty(errors)) {
+          req.flash("error", i18next.t("flash.statuses.edit.error"));
+          reply.render("statuses/edit", {
+            status: data,
+            errors,
+          });
+
+          return reply;
+        }
+
+        await edit(app.db, data, id);
+        req.flash("info", i18next.t("flash.statuses.edit.success"));
+        reply.redirect(app.reverse("statuses"));
+        return reply;
+      },
+    )
     .delete(
       "/statuses/:id/delete",
       { name: "deleteStatus", preHandler: auth(app) },

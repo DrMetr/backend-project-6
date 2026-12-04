@@ -12,6 +12,7 @@ import {
   validate,
   findById as findTaskById,
   remove,
+  edit,
 } from "../lib/tasks.js";
 import { findById as findUserById } from "../lib/users.js";
 import { findById as findStatusById } from "../lib/statuses.js";
@@ -36,7 +37,6 @@ export default (app) => {
             return {
               id: t.id,
               createdAt: t.createdAt,
-              updatedAt: t.updatedAt,
               name: t.name,
               creator: (await findUserById(app.db, t.creatorId)) ?? null,
               executor: (await findUserById(app.db, t.executorId)) ?? null,
@@ -73,15 +73,8 @@ export default (app) => {
     .get("/tasks/:id", { preHandler: auth(app) }, async (req, reply) => {
       const id = Number(req.params.id);
       const task = await findTaskById(app.db, id);
-      const {
-        creatorId,
-        executorId,
-        statusId,
-        name,
-        description,
-        createdAt,
-        updatedAt,
-      } = task;
+      const { creatorId, executorId, statusId, name, description, createdAt } =
+        task;
       const creator = await findUserById(app.db, creatorId);
       const executor = await findUserById(app.db, executorId);
       const status = await findStatusById(app.db, statusId);
@@ -101,6 +94,57 @@ export default (app) => {
       });
       return reply;
     })
+    .get(
+      "/tasks/:id/edit",
+      { name: "editTask", preHandler: auth(app) },
+      async (req, reply) => {
+        const id = Number(req.params.id);
+        const task = await findTaskById(app.db, id);
+        const {
+          creatorId,
+          executorId,
+          statusId,
+          name,
+          description,
+          createdAt,
+        } = task;
+        const currentUser = req.user.id;
+
+        if (currentUser !== creatorId) {
+          req.flash("error", i18next.t("flash.tasks.edit.authError"));
+          reply.redirect(app.reverse("tasks"));
+          return reply;
+        }
+
+        const creator = await findUserById(app.db, creatorId);
+        const executor = await findUserById(app.db, executorId);
+        const status = await findStatusById(app.db, statusId);
+        const labels = await app.db
+          .select()
+          .from(labelsTable)
+          .innerJoin(tasksToLabels, eq(labelsTable.id, tasksToLabels.labelId))
+          .where(eq(tasksToLabels.taskId, id));
+
+        const [statuses, users, allLabels] = await Promise.all([
+          app.db.select().from(statusesTable),
+          app.db.select().from(usersTable),
+          app.db.select().from(labelsTable),
+        ]);
+        reply.render("tasks/edit", {
+          labels: labels.map((label) => label.labels),
+          allLabels: allLabels.map((label) => label.name),
+          creator,
+          executor,
+          status,
+          description,
+          createdAt,
+          name,
+          users,
+          statuses,
+        });
+        return reply;
+      },
+    )
     .post("/tasks", { preHandler: auth(app) }, async (req, reply) => {
       const data = { ...req.body.data, creator: req.user.id };
 
@@ -125,6 +169,27 @@ export default (app) => {
 
       await create(app.db, data);
       req.flash("success", i18next.t("flash.tasks.create.success"));
+      reply.redirect(app.reverse("tasks"));
+      return reply;
+    })
+    .patch("/tasks/:id/edit", { preHandler: auth(app) }, async (req, reply) => {
+      const data = req.body.data;
+      const errors = await validate(app.db, data);
+      const id = Number(req.params.id);
+      console.log(id);
+
+      if (!_.isEmpty(errors)) {
+        req.flash("error", i18next.t("flash.tasks.edit.error"));
+        reply.render("tasks/edit", {
+          task: data,
+          errors,
+        });
+
+        return reply;
+      }
+
+      await edit(app.db, data, id);
+      req.flash("info", i18next.t("flash.tasks.edit.success"));
       reply.redirect(app.reverse("tasks"));
       return reply;
     })
