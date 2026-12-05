@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import i18next from "i18next";
 import { tasks, tasksToLabels } from "../db/schema.js";
 
@@ -80,4 +80,32 @@ export const validate = async (db, data) => {
   }
 
   return errors;
+};
+
+export const search = async (tasks, status, label, user, db) => {
+  [status, label, user] = [status, label, user]
+    .map(Number)
+    .map((param) => (param === 0 ? undefined : param));
+
+  console.log("USER: ", user);
+  if (user) {
+    tasks = tasks.filter((task) => task.creator.id === user);
+  }
+
+  if (status) {
+    tasks = tasks.filter((task) => task.status.id === status);
+  }
+
+  if (label) {
+    const tasksLabels = (
+      await db
+        .select()
+        .from(tasksToLabels)
+        .where(eq(tasksToLabels.labelId, label))
+    ).map(({ taskId }) => taskId);
+
+    tasks = tasks.filter((task) => tasksLabels.includes(task.id));
+  }
+
+  return tasks;
 };

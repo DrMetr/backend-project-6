@@ -13,6 +13,7 @@ import {
   findById as findTaskById,
   remove,
   edit,
+  search,
 } from "../lib/tasks.js";
 import { findById as findUserById } from "../lib/users.js";
 import { findById as findStatusById } from "../lib/statuses.js";
@@ -24,7 +25,7 @@ export default (app) => {
     .get(
       "/tasks",
       { name: "tasks", preHandler: auth(app) },
-      async (_req, reply) => {
+      async (req, reply) => {
         const [allTasks, allUsers, allStatuses, allLabels] = await Promise.all([
           app.db.select().from(tasksTable),
           app.db.select().from(usersTable),
@@ -32,7 +33,13 @@ export default (app) => {
           app.db.select().from(labelsTable),
         ]);
 
-        const tasksFormatted = Promise.all(
+        const searchOptions = {
+          users: allUsers,
+          statuses: allStatuses,
+          labels: allLabels,
+        };
+
+        const tasksFormatted = await Promise.all(
           allTasks.map(async (t) => {
             return {
               id: t.id,
@@ -44,12 +51,24 @@ export default (app) => {
             };
           }),
         );
-        reply.render("tasks/index", {
-          tasks: await tasksFormatted,
-          users: allUsers,
-          statuses: allStatuses,
-          labels: allLabels,
-        });
+        let { status, label, user, showOnlyMine } = req.query;
+
+        user = showOnlyMine === "on" ? req.user.id : user;
+
+        if (!status && !label && !user) {
+          reply.render("tasks/index", {
+            tasks: tasksFormatted,
+            ...searchOptions,
+            searchParams: { label, status, user, showOnlyMine },
+          });
+        } else {
+          reply.render("tasks/index", {
+            tasks: await search(tasksFormatted, status, label, user, app.db),
+            ...searchOptions,
+            searchParams: { label, status, user, showOnlyMine },
+          });
+        }
+
         return reply;
       },
     )
@@ -91,6 +110,7 @@ export default (app) => {
         description,
         createdAt,
         name,
+        id,
       });
       return reply;
     })

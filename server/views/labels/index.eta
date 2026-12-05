@@ -2,32 +2,25 @@
 
 <a class="hover:underline cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" href="<%= it.route('newLabel') %>"><%= it.t('views.labels.new.newLabel') %></a>
 
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th class="px-3 py-3"><%= it.t('views.labels.id') %></th>
-      <th class="px-3 py-3"><%= it.t('views.labels.name') %></th>
-      <th class="px-3 py-3"><%= it.t('views.labels.createdAt') %></th>
-      <th class="px-3 py-3"><%= it.t('views.labels.actions') %></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% it.labels.forEach((label) => { %>
-    <tr>
-      <td class="px-3 py-3"><%= label.id %></td>
-      <td class="px-3 py-3"><%= label.name %></td>
-      <td class="px-3 py-3"><%= it.formatDate(label.createdAt) %></td>
-      <td class="px-3 py-3">
-        <ul class="flex flex-row">
-          <li>
-            <a href="<%= "labels/" + label.id + "/edit" %>" class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
-          </li>
-          <li>
-            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `/labels/${label.id}/delete`}) %>
-          </li>
-        </ul>
-      </td>
-    </tr>
-    <% }) %>
-  </tbody>
-</table>
+<div class="overflow-x-auto">
+  <table class="mt-5 w-full bg-white text-left">
+    <thead>
+      <tr class="bg-white">
+        <th class="px-3 py-3"><%= it.t('views.labels.id') %></th>
+        <th class="px-3 py-3"><%= it.t('views.labels.name') %></th>
+        <th class="px-3 py-3"><%= it.t('views.labels.createdAt') %></th>
+        <th class="px-3 py-3"><%= it.t('views.labels.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% it.labels.forEach((label) => { %>
+      <tr class="odd:bg-gray-50">
+        <td class="px-3 py-3"><%= label.id %></td>
+        <td class="px-3 py-3"><%= label.name %></td>
+        <td class="px-3 py-3"><%= it.formatDate(label.createdAt) %></td>
+        <%~ include("../mixins/actions", { href: `labels/${label.id}/edit`, action: `/labels/${label.id}/delete`})%>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

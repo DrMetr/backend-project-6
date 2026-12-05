@@ -1,17 +1,27 @@
 <% layout("../layouts/application", { header: it.name } ) %>
 
-<div class="flex flex-row bg-white  rounded-lg bg-white p-5 shadow">
+<div class="flex flex-row bg-white rounded-lg bg-white py-5 px-7 shadow">
     <p class="grow"><%= it.description || ''%></p>
     <hr class="border-0 border-l-1 border-black h-auto self-stretch mr-2">
-    <div class="flex flex-col">
-        <div  class="flex flex-row"><span><%= it.status.name %></span></div>
-        <ul class="flex flex-row">
-            <% it.labels.forEach(label => { %>
-                <li><%= label.name %></li>
-            <% }) %>
-        </ul>
-        <div><span class="text-gray"><%= it.t('views.tasks.creator') %></span><span><%= it.creator ? `${it.creator.firstName} ${it.creator.lastName}`: "—" %></span></div>
-        <div><span class="text-gray"><%= it.t('views.tasks.executor') %></span><span><%= it.executor ? `${it.executor.firstName} ${it.executor.lastName}`: "—" %></span></div>
-        <div><span class="text-gray"><%= it.t('views.tasks.createdAt') %></span><span><%= it.formatDate(it.createdAt)  %></span></div>
+    <div class="flex flex-col gap-2">
+        <div  class="flex flex-row gap-1">
+            <span class="text-white bg-red-500 px-2 py-1 rounded"><%= it.status.name %></span>
+            <ul class="flex flex-row gap-1">
+                <% it.labels.forEach(label => { %>
+                    <li class="text-white bg-blue-500 px-2 py-1 rounded"><%= label.name %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <div>
+            <span class="text-slate-500 mr-1"><%= it.t('views.tasks.creator') %></span>
+            <span><%= it.creator ? `${it.creator.firstName} ${it.creator.lastName}`: "—" %></span></div>
+        <div>
+            <span class="text-slate-500 mr-1"><%= it.t('views.tasks.executor') %></span>
+            <span><%= it.executor ? `${it.executor.firstName} ${it.executor.lastName}`: "—" %></span></div>
+        <div>
+            <span class="text-slate-500 mr-1"><%= it.t('views.tasks.createdAt') %></span>
+            <span><%= it.formatDate(it.createdAt)  %></span>
+        </div>
+        <%~ include("../mixins/actions", { href: `${it.id}/edit`, action: `${it.id}/delete`})%>
     </div>
 </div>

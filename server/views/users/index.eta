@@ -1,34 +1,26 @@
-<% layout("../layouts/application") %>
+<% layout("../layouts/application", { header: it.t('views.users.header') }) %>
+
 <div class="overflow-x-auto">
-<table class="mt-5 w-full bg-white text-left">
-  <thead>
-    <tr>
-      <th class="px-3 py-3"><%= it.t('views.users.id') %></th>
-      <th class="px-3 py-3"><%= it.t('views.users.email') %></th>
-      <th class="px-3 py-3"><%= it.t('views.users.fullName') %></th>
-      <th class="px-3 py-3"><%= it.t('views.users.createdAt') %></th>
-      <th class="px-3 py-3"><%= it.t('views.users.actions') %></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% it.users.forEach((user) => { %>
-    <tr class="odd:bg-gray-50">
-      <td class="px-3 py-2"><%= user.id %></td>
-      <td class="px-3 py-2"><%= user.email %></td>
-      <td class="px-3 py-2"><%= user.firstName + ' ' + user.lastName %></td>
-      <td class="px-3 py-2"><%= it.formatDate(user.createdAt) %></td>
-      <td class="px-3 py-3">
-        <ul class="flex flex-row">
-          <li>
-            <a href="<%= "users/" + user.id + "/edit" %>" class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
-          </li>
-          <li>
-              <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `/users/${user.id}/delete`}) %>
-          </li>
-        </ul>
-      </td>
-    </tr>
-    <% }) %>
-  </tbody>
-</table>
+  <table class="mt-5 w-full bg-white text-left">
+    <thead>
+      <tr class="bg-white">
+        <th class="px-3 py-3"><%= it.t('views.users.id') %></th>
+        <th class="px-3 py-3"><%= it.t('views.users.email') %></th>
+        <th class="px-3 py-3"><%= it.t('views.users.fullName') %></th>
+        <th class="px-3 py-3"><%= it.t('views.users.createdAt') %></th>
+        <th class="px-3 py-3"><%= it.t('views.users.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% it.users.forEach((user) => { %>
+      <tr class="odd:bg-gray-50">
+        <td class="px-3 py-2"><%= user.id %></td>
+        <td class="px-3 py-2"><%= user.email %></td>
+        <td class="px-3 py-2"><%= user.firstName + ' ' + user.lastName %></td>
+        <td class="px-3 py-2"><%= it.formatDate(user.createdAt) %></td>
+        <%~ include("../mixins/actions", { href: `users/${user.id}/edit`, action: `users/${user.id}/delete`})%>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
 </div>

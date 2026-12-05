@@ -2,34 +2,25 @@
 
 <a class="hover:underline cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" href="<%= it.route('newStatus') %>"><%= it.t('views.statuses.new.newStatus') %></a>
 
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th class="px-3 py-3"><%= it.t('views.statuses.id') %></th>
-      <th class="px-3 py-3"><%= it.t('views.statuses.name') %></th>
-      <th class="px-3 py-3"><%= it.t('views.statuses.createdAt') %></th>
-      <th class="px-3 py-3"><%= it.t('views.statuses.actions') %></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% it.statuses.forEach((status) => { %>
-    <tr>
-      <td class="px-3 py-3"><%= status.id %></td>
-      <td class="px-3 py-3"><%= status.name %></td>
-      <td class="px-3 py-3"><%= it.formatDate(status.createdAt) %></td>
-      <td>
-        <div class="flex flex-row">
-          <ul class="flex flex-row">
-            <li>
-              <a href="<%= "statuses/" + status.id + "/edit" %>" class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
-            </li>
-            <li>
-              <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `statuses/${status.id}/delete`}) %>
-            </li>
-        </ul>
-        </div>
-      </td>
-    </tr>
-    <% }) %>
-  </tbody>
-</table>
+<div class="overflow-x-auto">
+  <table class="mt-5 w-full bg-white text-left">
+    <thead class="bg-white">
+      <tr>
+        <th class="px-3 py-3"><%= it.t('views.statuses.id') %></th>
+        <th class="px-3 py-3"><%= it.t('views.statuses.name') %></th>
+        <th class="px-3 py-3"><%= it.t('views.statuses.createdAt') %></th>
+        <th class="px-3 py-3"><%= it.t('views.statuses.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% it.statuses.forEach((status) => { %>
+      <tr class="odd:bg-gray-50">
+        <td class="px-3 py-3"><%= status.id %></td>
+        <td class="px-3 py-3"><%= status.name %></td>
+        <td class="px-3 py-3"><%= it.formatDate(status.createdAt) %></td>
+        <%~ include("../mixins/actions", { href: `statuses/${status.id}/edit`, action: `statuses/${status.id}/delete`})%>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

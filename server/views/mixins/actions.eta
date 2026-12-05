@@ -1,0 +1,10 @@
+<td class="px-3 py-3">
+    <ul class="flex flex-row justify-between gap-3">
+        <li class="w-full">
+            <a href="<%= it.href %>" class="text-white text-center px-2 py-1 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
+        </li>
+        <li class="w-full">
+            <%~ include("../mixins/buttonTo", {class: "text-white text-center px-2 py-1 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: it.action}) %>
+        </li>
+    </ul>
+</td>

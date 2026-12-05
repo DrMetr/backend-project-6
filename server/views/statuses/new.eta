@@ -1,8 +1,6 @@
 <% layout("../layouts/application", { header: it.t('views.statuses.header') }) %>
 
-<div>
-   <form action="<%= it.route('statuses') %>" method="post">
-        <%~ include("../mixins/input", { entity: it.status, viewsPath: "views.statuses", propertyName: 'name', errors: it.errors, type: 'text' }) %>
-        <%~ include("../mixins/submit", { value: it.t('views.statuses.new.submit') }) %>
-   </form>
-</div>
+<form action="<%= it.route('statuses') %>" method="post" class="flex flex-col gap-4">
+      <%~ include("../mixins/input", { entity: it.status, viewsPath: "views.statuses", propertyName: 'name', errors: it.errors, type: 'text' }) %>
+      <%~ include("../mixins/submit", { value: it.t('views.statuses.new.submit') }) %>
+</form>

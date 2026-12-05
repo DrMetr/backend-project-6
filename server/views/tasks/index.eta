@@ -2,71 +2,72 @@
 
 <a class="hover:underline cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" href="<%= it.route('newTask') %>"><%= it.t('views.tasks.new.newTask') %></a>
 
-<form class="flex flex-col bg-white cursor-pointer rounded px-3 py-3">
-    <div class="flex flex-row px-3 py-3">
-      <div class="flex flex-col px-3 py-3">
-        <label><%= it.t('views.tasks.search.status') %></label>
-        <select>
-            <% it.statuses.forEach((status) => { %>
-                <option><%= status.name %></option>
-            <% }) %>
-        </select>
+<search>
+  <form action="/tasks" method="GET" class="flex flex-col bg-white cursor-pointer rounded px-3 py-3 gap-4 my-5">
+      <div class="flex flex-row justify-between gap-3">
+        <div class="flex flex-col w-full">
+          <label><%= it.t('views.tasks.search.status') %></label>
+          <select class="field-sizing-fixed w-full" name="status">
+              <option value=""></option>
+              <% it.statuses.forEach((status) => { %>
+                  <option value="<%= status.id %>" <%= it.searchParams.status === status.name ? 'selected' : ''%>><%= status.name %></option>
+              <% }) %>
+          </select>
+        </div>
+        <div class="flex flex-col w-full">
+          <label><%= it.t('views.tasks.search.creator') %></label>
+          <select class="field-sizing-fixed w-full" name="user">
+              <option value=""></option>
+              <% it.users.forEach((user) => { %>
+                  <option value="<%= user.id %>" <%= it.searchParams.user === user.firstName + " " + user.lastName ? 'selected' : '' %>><%= user.firstName + " " + user.lastName %></option>
+              <% }) %>
+          </select>
+        </div >
+        <div class="flex flex-col w-full">
+          <label><%= it.t('views.tasks.search.label') %></label>
+          <select class="field-sizing-fixed w-full" name="label">
+              <option value=""></option>
+              <% it.labels.forEach((label) => { %>
+                  <option value="<%= label.id %>" <%= it.searchParams.label === label.name ? 'selected' : '' %>><%= label.name %></option>
+              <% }) %>
+          </select>
+        </div>
       </div>
-      <div class="flex flex-col px-3 py-3">
-        <label><%= it.t('views.tasks.search.creator') %></label>
-        <select>
-            <% it.users.forEach((user) => { %>
-                <option><%= user.firstName + " " + user.lastName %></option>
-            <% }) %>
-        </select>
-      </div >
-      <div class="flex flex-col px-3 py-3">
-        <label><%= it.t('views.tasks.search.label') %></label>
-        <select>
-            <% it.labels.forEach((label) => { %>
-                <option><%= label.name %></option>
-            <% }) %>
-        </select>
-      </div>
+      <div class="flex flex-row-reverse self-start items-center gap-2">
+        <label for="showOnlyMine"><%= it.t('views.tasks.search.myTasks') %></label>
+        <input name="showOnlyMine" type="checkbox" ></input>
     </div>
-    <div class="flex flex-row-reverse">
-      <label for="showOnlyMine"><%= it.t('views.tasks.search.myTasks') %></label>
-      <input name="showOnlyMine" type="checkbox" ></input>
-   </div>
-     <%~ include("../mixins/submit", { value: it.t('views.tasks.search.show') }) %>
-</form>
-<table class="table table-striped">
-  <thead>
-    <tr>
-      <th class="px-3 py-3"><%= it.t('views.tasks.id') %></th>
-      <th class="px-3 py-3"><%= it.t('views.tasks.name') %></th>
-      <th class="px-3 py-3"><%= it.t('views.tasks.status') %></th>
-      <th class="px-3 py-3"><%= it.t('views.tasks.creator') %></th>
-      <th class="px-3 py-3"><%= it.t('views.tasks.executor') %></th>
-      <th class="px-3 py-3"><%= it.t('views.tasks.createdAt') %></th>
-      <th class="px-3 py-3"><%= it.t('views.tasks.actions') %></th>
-    </tr>
-  </thead>
-  <tbody>
-    <% it.tasks.forEach((task) => { %>
-    <tr>
-      <td class="px-3 py-3"><%= task.id %></td>
-      <td class="px-3 py-3"><a class="hover:underline" href="/tasks/<%= task.id %>"><%= task.name %></a></td>
-      <td class="px-3 py-3"><%= task.status ? task.status.name : "—" %></td>
-      <td class="px-3 py-3"><%= task.creator ? `${task.creator.firstName} ${task.creator.lastName}`: "—" %></td>
-      <td class="px-3 py-3"><%= task.executor ? `${task.executor.firstName} ${task.executor.lastName}`: "—" %></td>
-      <td class="px-3 py-3"><%= it.formatDate(task.createdAt) %></td>
-      <td>
-          <ul class="flex flex-row">
-          <li>
-              <a href="<%= "tasks/" + task.id + "/edit" %>" class="text-white p-2 mb-1 block font-medium w-full rounded bg-blue-600"><%= it.t('actions.edit') %></a>
-            </li>
-          <li>
-            <%~ include("../mixins/buttonTo", {class: "text-white p-2 mb-1 block font-medium w-full rounded bg-red-500", value: it.t('actions.delete'), method: "delete", action: `tasks/${task.id}/delete`}) %>
-          </li>
-        </ul>
-      </td>
-    </tr>
-    <% }) %>
-  </tbody>
-</table>
+      <%~ include("../mixins/submit", { value: it.t('views.tasks.search.show') }) %>
+  </form>
+</search>
+
+<div class="overflow-x-auto">
+  <table class="mt-5 w-full bg-white text-left">
+    <thead class="bg-white">
+      <tr>
+        <th class="px-3 py-3"><%= it.t('views.tasks.id') %></th>
+        <th class="px-3 py-3"><%= it.t('views.tasks.name') %></th>
+        <th class="px-3 py-3"><%= it.t('views.tasks.status') %></th>
+        <th class="px-3 py-3"><%= it.t('views.tasks.creator') %></th>
+        <th class="px-3 py-3"><%= it.t('views.tasks.executor') %></th>
+        <th class="px-3 py-3"><%= it.t('views.tasks.createdAt') %></th>
+        <th class="px-3 py-3"><%= it.t('views.tasks.actions') %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% it.tasks.forEach((task) => { %>
+      <tr class="odd:bg-gray-50">
+        <td class="px-3 py-3"><%= task.id %></td>
+        <td class="px-3 py-3">
+          <a class="text-blue-600 hover:underline" href="/tasks/<%= task.id %>"><%= task.name %></a>
+        </td>
+        <td class="px-3 py-3"><%= task.status ? task.status.name : "—" %></td>
+        <td class="px-3 py-3"><%= task.creator ? `${task.creator.firstName} ${task.creator.lastName}`: "—" %></td>
+        <td class="px-3 py-3"><%= task.executor ? `${task.executor.firstName} ${task.executor.lastName}`: "—" %></td>
+        <td class="px-3 py-3"><%= it.formatDate(task.createdAt) %></td>
+        <%~ include("../mixins/actions", { href: `tasks/${task.id}/edit`, action: `tasks/${task.id}/delete`})%>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

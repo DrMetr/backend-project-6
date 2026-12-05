@@ -1,6 +1,7 @@
 <% layout("../layouts/application", { header: it.t('views.users.new.signUp') }) %>
+
 <div class="mx-auto max-w-md rounded bg-white p-8 shadow-sm">
-  <form action="<%= it.route('users') %>" method="post">
+  <form action="<%= it.route('users') %>" method="post" class="flex flex-col gap-4">
     <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'firstName', errors: it.errors, type: 'text' }) %>
     <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'lastName', errors: it.errors, type: 'text' }) %>
     <%~ include("../mixins/input", { entity: it.user, viewsPath: "views.users", propertyName: 'email', errors: it.errors, type: 'text' }) %>
