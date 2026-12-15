@@ -152,7 +152,7 @@ export default (app) => {
         ]);
         reply.render("tasks/edit", {
           labels: labels.map((label) => label.labels),
-          allLabels: allLabels.map((label) => label.name),
+          allLabels: allLabels,
           creator,
           executor,
           status,
@@ -196,7 +196,6 @@ export default (app) => {
       const data = req.body.data;
       const errors = await validate(app.db, data);
       const id = Number(req.params.id);
-      console.log(id);
 
       if (!_.isEmpty(errors)) {
         req.flash("error", i18next.t("flash.tasks.edit.error"));
@@ -215,10 +214,9 @@ export default (app) => {
     })
     .delete(
       "/tasks/:id/delete",
-      { preHandler: auth(app) },
+      { preHandler: auth(app), name: "deleteTask" },
       async (req, reply) => {
         const id = Number(req.params.id);
-        console.log("USER ID: ", id);
         const [creator] = await app.db
           .select({ id: tasksTable.creatorId })
           .from(tasksTable)

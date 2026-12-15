@@ -7,6 +7,11 @@ export const findById = async (db, id) => {
   return task;
 };
 
+export const findByName = async (db, name) => {
+  const [task] = await db.select().from(tasks).where(eq(tasks.name, name));
+  return task;
+};
+
 export const create = async (
   db,
   { name, labels, status, creator, executor, description },
@@ -36,7 +41,7 @@ export const create = async (
 
 export const edit = async (
   db,
-  { name, labels, status, creator, executor, description },
+  { name, labels, status, executor, description },
   id,
 ) => {
   const labelsProvided = labels !== undefined;
@@ -46,10 +51,9 @@ export const edit = async (
       .update(tasks)
       .set({
         name: name ?? undefined,
-        statusId: Number(status) ?? undefined,
-        executorId: Number(executor) ?? undefined,
+        statusId: status != null ? Number(status) : undefined,
+        executorId: executor != null ? Number(executor) : undefined,
         description: description ?? undefined,
-        labels: undefined,
       })
       .where(eq(tasks.id, id))
       .returning();
@@ -87,7 +91,6 @@ export const search = async (tasks, status, label, user, db) => {
     .map(Number)
     .map((param) => (param === 0 ? undefined : param));
 
-  console.log("USER: ", user);
   if (user) {
     tasks = tasks.filter((task) => task.creator.id === user);
   }

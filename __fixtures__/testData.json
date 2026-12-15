@@ -11,6 +11,56 @@
       "firstName": "Lawrence",
       "lastName": "Kulas",
       "password": "O6AvLIQL1cbzrre"
+    },
+    "edit": {
+      "email": "dale.Cooper89@outlook.com",
+      "firstName": "Dale",
+      "lastName": "Cooper",
+      "password": "Owls4r3N0tWh4t7h3yS33m"
     }
+  },
+  "labels": {
+    "new": { "name": "Label3" },
+    "existing": [{ "name": "Label1" }, { "name": "Label2" }],
+    "edit": { "name": "Label0" }
+  },
+  "statuses": {
+    "new": { "name": "Status3" },
+    "existing": [{ "name": "Status1" }, { "name": "Status2" }],
+    "edit": { "name": "Status0" }
+  },
+  "tasks": {
+    "new": {
+      "name": "Task3",
+      "executorId": 1,
+      "creatorId": 2,
+      "statusId": 1,
+      "description": null,
+      "labelIds": [1]
+    },
+    "existing": {
+      "name": "Task1",
+      "executorId": 1,
+      "creatorId": 2,
+      "statusId": 1,
+      "description": "This is a test task",
+      "labelIds": [1]
+    },
+    "edit": {
+      "name": "Task",
+      "executorId": 2,
+      "creatorId": 2,
+      "statusId": 1,
+      "description": "This is an edited test task",
+      "labelIds": [1, 2]
+    }
+  },
+  "filters": {
+    "byLabel": { "label": 1 },
+    "byStatus": { "status": 1 },
+    "byCreator": { "creator": 2 },
+    "byOnlyShowMine": { "onlyShowMine": "on" },
+    "byNonexistantCreator": { "creator": 33 },
+    "byMultipleFilters": [{ "label": 1 }, { "status": 1 }, { "creator": 2 }]
   }
 }

@@ -12,7 +12,8 @@
     "lint": "oxlint --deny-warnings && oxfmt --check",
     "lint:fix": "oxfmt && oxlint --fix",
     "build": "vite build",
-    "start": "fastify start server/plugin.js -l debug -P -o"
+    "start": "fastify start server/plugin.js -l debug -P -o",
+    "seed": "node src/db/seed.js"
   },
   "jest": {
     "modulePathIgnorePatterns": [

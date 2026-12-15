@@ -33,8 +33,8 @@
         <div>
             <label for="data_labels"><%= it.t('views.tasks.new.labels') %></label>
             <% const selected = [].concat(it.labels ?? []).map(String) %>
-            <select id="data_labels" name="data[labels]" size="<%= it.labels.length %>" class="field-sizing-fixed w-full" multiple>
-                <% it.labels.forEach(label => { %>
+            <select id="data_labels" name="data[labels]" size="<%= it.allLabels.length %>" class="field-sizing-fixed w-full" multiple>
+                <% it.allLabels.forEach(label => { %>
                     <option value="<%= label.id %>" <%= selected.includes(String(label.id)) ? 'selected' : '' %>>
                         <%= label.name %>
                     </option>

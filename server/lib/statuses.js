@@ -7,6 +7,14 @@ export const findById = async (db, id) => {
   return status;
 };
 
+export const findByName = async (db, name) => {
+  const [status] = await db
+    .select()
+    .from(statuses)
+    .where(eq(statuses.name, name));
+  return status;
+};
+
 export const create = (db, { name }) =>
   db.insert(statuses).values({ name }).returning();
 

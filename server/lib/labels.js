@@ -7,6 +7,11 @@ export const findById = async (db, id) => {
   return label;
 };
 
+export const findByName = async (db, name) => {
+  const [label] = await db.select().from(labels).where(eq(labels.name, name));
+  return label;
+};
+
 export const create = (db, { name }) => db.insert(labels).values({ name });
 
 export const edit = (db, { name }, id) =>
