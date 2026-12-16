@@ -155,7 +155,7 @@ export default {
         id: "ID",
         createdAt: "Created at",
         name: "Title",
-        decription: "Description",
+        description: "Description",
         executor: "Executor",
         creator: "Creator",
         status: "Status",
