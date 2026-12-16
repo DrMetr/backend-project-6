@@ -5,33 +5,37 @@
 <search>
   <form action="/tasks" method="GET" class="flex flex-col bg-white cursor-pointer rounded px-3 py-3 gap-4 my-5">
       <div class="flex flex-row justify-between gap-3">
+
         <div class="flex flex-col w-full">
-          <label><%= it.t('views.tasks.search.status') %></label>
-          <select class="field-sizing-fixed w-full" name="status">
+          <label for="status"><%= it.t('views.tasks.search.status') %></label>
+          <select class="field-sizing-fixed w-full" name="status" id="status">
               <option value=""></option>
               <% it.statuses.forEach((status) => { %>
                   <option value="<%= status.id %>" <%= it.searchParams.status === status.name ? 'selected' : ''%>><%= status.name %></option>
               <% }) %>
           </select>
         </div>
+
         <div class="flex flex-col w-full">
-          <label><%= it.t('views.tasks.search.creator') %></label>
-          <select class="field-sizing-fixed w-full" name="user">
+          <label for="user"><%= it.t('views.tasks.search.creator') %></label>
+          <select class="field-sizing-fixed w-full" name="user" id="user">
               <option value=""></option>
               <% it.users.forEach((user) => { %>
                   <option value="<%= user.id %>" <%= it.searchParams.user === user.firstName + " " + user.lastName ? 'selected' : '' %>><%= user.firstName + " " + user.lastName %></option>
               <% }) %>
           </select>
         </div >
+
         <div class="flex flex-col w-full">
-          <label><%= it.t('views.tasks.search.label') %></label>
-          <select class="field-sizing-fixed w-full" name="label">
+          <label for="label"><%= it.t('views.tasks.search.label') %></label>
+          <select class="field-sizing-fixed w-full" name="label" id="label">
               <option value=""></option>
               <% it.labels.forEach((label) => { %>
                   <option value="<%= label.id %>" <%= it.searchParams.label === label.name ? 'selected' : '' %>><%= label.name %></option>
               <% }) %>
           </select>
         </div>
+
       </div>
       <div class="flex flex-row-reverse self-start items-center gap-2">
         <label for="showOnlyMine"><%= it.t('views.tasks.search.myTasks') %></label>
