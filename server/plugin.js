@@ -1,31 +1,31 @@
-import { fileURLToPath } from "node:url";
-import path from "node:path";
-import fastifyStatic from "@fastify/static";
-import fastifyView from "@fastify/view";
-import fastifyFormbody from "@fastify/formbody";
-import fastifySecureSession from "@fastify/secure-session";
-import fastifyPassport from "@fastify/passport";
-import fastifySensible from "@fastify/sensible";
-import { plugin as fastifyReverseRoutes } from "fastify-reverse-routes";
-import qs from "qs";
-import { Eta } from "eta";
-import i18next from "i18next";
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import fastifyStatic from '@fastify/static';
+import fastifyView from '@fastify/view';
+import fastifyFormbody from '@fastify/formbody';
+import fastifySecureSession from '@fastify/secure-session';
+import fastifyPassport from '@fastify/passport';
+import fastifySensible from '@fastify/sensible';
+import { plugin as fastifyReverseRoutes } from 'fastify-reverse-routes';
+import qs from 'qs';
+import { Eta } from 'eta';
+import i18next from 'i18next';
 
-import ru from "./locales/ru.js";
-import en from "./locales/en.js";
+import ru from './locales/ru.js';
+import en from './locales/en.js';
 // @ts-expect-error
-import addRoutes from "./routes/index.js";
-import getHelpers from "./helpers/index.js";
-import { closeDb, createDb } from "./db/index.js";
-import { findById } from "./lib/users.js";
-import fastifyMethodOverride from "@hexlet/fastify-method-override";
-import FormStrategy from "./lib/passportStrategies/FormStrategy.js";
+import addRoutes from './routes/index.js';
+import getHelpers from './helpers/index.js';
+import { closeDb, createDb } from './db/index.js';
+import { findById } from './lib/users.js';
+import fastifyMethodOverride from '@hexlet/fastify-method-override';
+import FormStrategy from './lib/passportStrategies/FormStrategy.js';
 
-import * as Sentry from "@sentry/node";
+import * as Sentry from '@sentry/node';
 
 const __dirname = fileURLToPath(path.dirname(import.meta.url));
 
-const mode = process.env.NODE_ENV || "development";
+const mode = process.env.NODE_ENV || 'development';
 // const isDevelopment = mode === 'development';
 
 const setUpViews = (app) => {
@@ -40,26 +40,26 @@ const setUpViews = (app) => {
       ...helpers,
       assetPath: (filename) => `/assets/${filename}`,
     },
-    templates: path.join(__dirname, "..", "server", "views"),
+    templates: path.join(__dirname, '..', 'server', 'views'),
   });
 
-  app.decorateReply("render", function render(viewPath, locals) {
+  app.decorateReply('render', function render(viewPath, locals) {
     this.view(viewPath, { ...locals, reply: this });
   });
 };
 
 const setUpStaticAssets = (app) => {
-  const pathPublic = path.join(__dirname, "..", "dist");
+  const pathPublic = path.join(__dirname, '..', 'dist');
   app.register(fastifyStatic, {
     root: pathPublic,
-    prefix: "/assets/",
+    prefix: '/assets/',
   });
 };
 
 const setupLocalization = async () => {
   await i18next.init({
-    lng: "ru",
-    fallbackLng: "en",
+    lng: 'ru',
+    fallbackLng: 'en',
     // debug: isDevelopment,
     resources: {
       ru,
@@ -69,7 +69,7 @@ const setupLocalization = async () => {
 };
 
 const addHooks = (app) => {
-  app.addHook("preHandler", async (req, reply) => {
+  app.addHook('preHandler', async (req, reply) => {
     reply.locals = {
       isAuthenticated: () => req.isAuthenticated(),
     };
@@ -78,8 +78,8 @@ const addHooks = (app) => {
 
 const setUpDatabase = (app) => {
   const db = createDb(mode);
-  app.decorate("db", db);
-  app.addHook("onClose", () => closeDb(db));
+  app.decorate('db', db);
+  app.addHook('onClose', () => closeDb(db));
 };
 
 const registerPlugins = async (app) => {
@@ -90,22 +90,22 @@ const registerPlugins = async (app) => {
   await app.register(fastifySecureSession, {
     secret: process.env.SESSION_KEY,
     cookie: {
-      path: "/",
+      path: '/',
     },
   });
 
   fastifyPassport.registerUserDeserializer((user) => findById(app.db, user.id));
   fastifyPassport.registerUserSerializer((user) => Promise.resolve(user));
-  fastifyPassport.use(new FormStrategy("form", app));
+  fastifyPassport.use(new FormStrategy('form', app));
   await app.register(fastifyPassport.initialize());
   await app.register(fastifyPassport.secureSession());
-  await app.decorate("fp", fastifyPassport);
-  app.decorate("authenticate", (...args) =>
+  await app.decorate('fp', fastifyPassport);
+  app.decorate('authenticate', (...args) =>
     fastifyPassport.authenticate(
-      "form",
+      'form',
       {
-        failureRedirect: app.reverse("root"),
-        failureFlash: i18next.t("flash.authError"),
+        failureRedirect: app.reverse('root'),
+        failureFlash: i18next.t('flash.authError'),
       },
       // @ts-expect-error
     )(...args),
