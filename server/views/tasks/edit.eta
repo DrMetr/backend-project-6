@@ -11,8 +11,8 @@
         <div>
             <label for="data_status"><%= it.t('views.tasks.new.status') %></label>
             <select id="data_status" name="data[status]" class="field-sizing-fixed w-full">
-                <% it.statuses.forEach(status => { %>
-                    <option value="<%= status.id %>" <%= String(it.status) === String(status.id) ? 'selected' : '' %>><%= status.name %></option>
+                <% it.allStatuses.forEach(status => { %>
+                    <option value="<%= status.id %>" <%= String(it.statusId) === String(status.id) ? 'selected' : '' %>><%= status.name %></option>
                 <% }) %>
             </select>
         </div>
@@ -20,8 +20,8 @@
         <div>
             <label for="data_executor"><%= it.t('views.tasks.new.executor') %></label>
             <select id="data_executor" name="data[executor]" class="field-sizing-fixed w-full">
-                <% it.users.forEach(user => { %>
-                    <option value="<%= user.id %>" <%= String(it.executor) === String(user.id) ? 'selected' : '' %>><%= user.firstName %> <%= user.lastName %></option>
+                <% it.allUsers.forEach(user => { %>
+                    <option value="<%= user.id %>" <%= String(it.executorId) === String(user.id) ? 'selected' : '' %>><%= user.firstName %> <%= user.lastName %></option>
                 <% }) %>
             </select>
         </div>
