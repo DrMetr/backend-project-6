@@ -58,9 +58,9 @@
   "filters": {
     "byLabel": { "label": 1 },
     "byStatus": { "status": 1 },
-    "byCreator": { "creator": 2 },
+    "byExecutor": { "executor": 2 },
     "byOnlyShowMine": { "onlyShowMine": "on" },
-    "byNonexistantCreator": { "creator": 33 },
-    "byMultipleFilters": [{ "label": 1 }, { "status": 1 }, { "creator": 2 }]
+    "byNonexistantExecutor": { "executor": 33 },
+    "byMultipleFilters": [{ "label": 1 }, { "status": 1 }, { "executor": 2 }]
   }
 }

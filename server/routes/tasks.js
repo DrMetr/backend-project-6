@@ -41,21 +41,28 @@ export default (app) => {
           };
         }),
       );
-      let { status, label, user, showOnlyMine } = req.query;
+      let { status, label, executor, showOnlyMine } = req.query;
+      const creator = req.user.id;
 
-      user = showOnlyMine === 'on' ? req.user.id : user;
-
-      if (!status && !label && !user) {
+      if (!status && !label && !executor && showOnlyMine !== 'on') {
         reply.render('tasks/index', {
           tasks: tasksFormatted,
           ...searchOptions,
-          searchParams: { label, status, user, showOnlyMine },
+          searchParams: { label, status, executor, showOnlyMine },
         });
       } else {
         reply.render('tasks/index', {
-          tasks: await search(tasksFormatted, status, label, user, app.db),
+          tasks: await search(
+            tasksFormatted,
+            status,
+            label,
+            executor,
+            showOnlyMine,
+            creator,
+            app.db,
+          ),
           ...searchOptions,
-          searchParams: { label, status, user, showOnlyMine },
+          searchParams: { label, status, executor, showOnlyMine },
         });
       }
 

@@ -78,17 +78,20 @@ export const validate = async (db, data) => {
   return errors;
 };
 
-export const search = async (tasks, status, label, user, db) => {
-  [status, label, user] = [status, label, user]
+export const search = async (tasks, status, label, executor, showOnlyMine, creator, db) => {
+  [status, label, executor] = [status, label, executor]
     .map(Number)
     .map((param) => (param === 0 ? undefined : param));
-
-  if (user) {
-    tasks = tasks.filter((task) => task.creator.id === user);
+  if (executor) {
+    tasks = tasks.filter((task) => task.executor.id === executor);
   }
 
   if (status) {
     tasks = tasks.filter((task) => task.status.id === status);
+  }
+
+  if (showOnlyMine === 'on') {
+    tasks = tasks.filter((task) => task.creator.id === creator);
   }
 
   if (label) {

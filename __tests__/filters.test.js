@@ -11,9 +11,9 @@ describe('test tasks filters', () => {
   const testData = getTestData();
 
   // Ключи из фикстур -> query-параметры, которые читает роут
-  const toQuery = ({ creator, onlyShowMine, ...rest }) => ({
+  const toQuery = ({ executor, onlyShowMine, ...rest }) => ({
     ...rest,
-    ...(creator !== undefined && { user: creator }),
+    ...(executor !== undefined && { user: executor }),
     ...(onlyShowMine !== undefined && { showOnlyMine: onlyShowMine }),
   });
 
@@ -31,7 +31,7 @@ describe('test tasks filters', () => {
     cookies = await signIn(app, testData.users.existing);
   });
 
-  it('index', async () => {
+  it('shows index', async () => {
     const response = await app.inject({
       method: 'GET',
       url: app.reverse('tasks'),
@@ -63,11 +63,11 @@ describe('test tasks filters', () => {
     expect(response.statusCode).toBe(200);
   });
 
-  it('filters by creator', async () => {
+  it('filters by executor', async () => {
     const response = await app.inject({
       method: 'GET',
       url: app.reverse('tasks'),
-      query: toQuery(testData.filters.byCreator),
+      query: toQuery(testData.filters.byExecutor),
       cookies,
     });
 
@@ -89,7 +89,7 @@ describe('test tasks filters', () => {
     const response = await app.inject({
       method: 'GET',
       url: app.reverse('tasks'),
-      query: toQuery(testData.filters.byNonexistantCreator),
+      query: toQuery(testData.filters.byNonexistantExecutor),
       cookies,
     });
 

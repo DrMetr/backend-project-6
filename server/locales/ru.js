@@ -68,7 +68,7 @@ export default {
           success: 'Метка успешно создана',
         },
         delete: {
-          error: 'Нельзя удалить метку',
+          error: 'Не удалось удалить метку',
           success: 'Метка успешно удалена',
         },
         edit: {
@@ -160,7 +160,7 @@ export default {
         actions: 'Действия',
         search: {
           status: 'Статус',
-          creator: 'Создатель',
+          executor: 'Исполнитель',
           label: 'Метка',
           search: 'Поиск',
           myTasks: 'Показать только мои задачи',

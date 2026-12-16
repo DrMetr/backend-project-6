@@ -17,8 +17,8 @@
         </div>
 
         <div class="flex flex-col w-full">
-          <label for="user"><%= it.t('views.tasks.search.creator') %></label>
-          <select class="field-sizing-fixed w-full" name="user" id="user">
+          <label for="executor"><%= it.t('views.tasks.search.executor') %></label>
+          <select class="field-sizing-fixed w-full" name="executor" id="executor">
               <option value=""></option>
               <% it.users.forEach((user) => { %>
                   <option value="<%= user.id %>" <%= it.searchParams.user === user.firstName + " " + user.lastName ? 'selected' : '' %>><%= user.firstName + " " + user.lastName %></option>
