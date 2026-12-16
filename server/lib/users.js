@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
-import i18next from "i18next";
-import { users } from "../db/schema.js";
-import encrypt from "./secure.js";
+import { eq } from 'drizzle-orm';
+import i18next from 'i18next';
+import { users } from '../db/schema.js';
+import encrypt from './secure.js';
 
 const minPasswordLength = 3;
 
@@ -21,8 +21,7 @@ export const edit = (db, { email, firstName, lastName, password }, id) =>
     .set({ email, firstName, lastName, passwordDigest: encrypt(password) })
     .where(eq(users.id, id));
 
-export const verifyPassword = (user, password) =>
-  encrypt(password) === user.passwordDigest;
+export const verifyPassword = (user, password) => encrypt(password) === user.passwordDigest;
 
 export const create = (db, { email, firstName, lastName, password }) =>
   db
@@ -39,29 +38,27 @@ export const remove = async (db, id) => {
  */
 export const validate = async (db, data, isEdit = false) => {
   const errors = {};
-  const email = data?.email ?? "";
-  const password = data?.password ?? "";
-  const firstName = data?.firstName ?? "";
-  const lastName = data?.lastName ?? "";
+  const email = data?.email ?? '';
+  const password = data?.password ?? '';
+  const firstName = data?.firstName ?? '';
+  const lastName = data?.lastName ?? '';
 
   if (firstName.trim().length === 0) {
-    errors.firstName = [{ message: i18next.t("validation.users.nameLength") }];
+    errors.firstName = [{ message: i18next.t('validation.users.nameLength') }];
   }
 
   if (lastName.trim().length === 0) {
-    errors.lastName = [{ message: i18next.t("validation.users.nameLength") }];
+    errors.lastName = [{ message: i18next.t('validation.users.nameLength') }];
   }
 
   if (email.length === 0) {
-    errors.email = [{ message: i18next.t("validation.required") }];
+    errors.email = [{ message: i18next.t('validation.required') }];
   } else if ((await findByEmail(db, email)) && !isEdit) {
-    errors.email = [{ message: i18next.t("validation.users.emailTaken") }];
+    errors.email = [{ message: i18next.t('validation.users.emailTaken') }];
   }
 
   if (password.length < minPasswordLength) {
-    errors.password = [
-      { message: i18next.t("validation.users.passwordLength") },
-    ];
+    errors.password = [{ message: i18next.t('validation.users.passwordLength') }];
   }
 
   return errors;

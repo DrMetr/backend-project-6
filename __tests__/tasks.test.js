@@ -1,24 +1,13 @@
-import _ from "lodash";
-import fastify from "fastify";
-import init from "../server/plugin.js";
-import { runMigrations } from "../server/db/index.js";
-import { findByName } from "../server/lib/tasks.js";
-import {
-  signIn,
-  prepareData,
-  prepareTaskData,
-  getTestData,
-} from "./helpers/index.js";
-import {
-  tasks,
-  users,
-  labels,
-  statuses,
-  tasksToLabels,
-} from "../server/db/schema.js";
-import { eq } from "drizzle-orm";
+import _ from 'lodash';
+import fastify from 'fastify';
+import init from '../server/plugin.js';
+import { runMigrations } from '../server/db/index.js';
+import { findByName } from '../server/lib/tasks.js';
+import { signIn, prepareData, prepareTaskData, getTestData } from './helpers/index.js';
+import { tasks, users, labels, statuses, tasksToLabels } from '../server/db/schema.js';
+import { eq } from 'drizzle-orm';
 
-describe("test tasks CRUD", () => {
+describe('test tasks CRUD', () => {
   let app;
   let cookies;
   const testData = getTestData();
@@ -26,42 +15,42 @@ describe("test tasks CRUD", () => {
   beforeAll(async () => {
     app = fastify({
       exposeHeadRoutes: false,
-      logger: { target: "pino-pretty" },
+      logger: { target: 'pino-pretty' },
     });
     await init(app);
     await runMigrations(app.db);
-    await prepareData(app, users, "users.json");
-    await prepareData(app, labels, "labels.json");
-    await prepareData(app, statuses, "statuses.json");
+    await prepareData(app, users, 'users.json');
+    await prepareData(app, labels, 'labels.json');
+    await prepareData(app, statuses, 'statuses.json');
     await prepareTaskData(app);
     cookies = await signIn(app, testData.users.existing);
   });
 
-  it("show task index", async () => {
+  it('show task index', async () => {
     const response = await app.inject({
-      method: "GET",
-      url: app.reverse("tasks"),
+      method: 'GET',
+      url: app.reverse('tasks'),
       cookies,
     });
 
     expect(response.statusCode).toBe(200);
   });
 
-  it("shows new task form", async () => {
+  it('shows new task form', async () => {
     const response = await app.inject({
-      method: "GET",
-      url: app.reverse("newTask"),
+      method: 'GET',
+      url: app.reverse('newTask'),
       cookies,
     });
 
     expect(response.statusCode).toBe(200);
   });
 
-  it("creates a task", async () => {
+  it('creates a task', async () => {
     const params = testData.tasks.new;
     const response = await app.inject({
-      method: "POST",
-      url: app.reverse("tasks"),
+      method: 'POST',
+      url: app.reverse('tasks'),
       payload: {
         data: {
           name: params.name,
@@ -76,31 +65,31 @@ describe("test tasks CRUD", () => {
 
     expect(response.statusCode).toBe(302);
     const expected = {
-      ..._.omit(params, "labelIds"),
+      ..._.omit(params, 'labelIds'),
     };
     const task = await findByName(app.db, params.name);
     expect(task).toMatchObject(expected);
   });
 
-  it("shows task editor", async () => {
+  it('shows task editor', async () => {
     const existing = await findByName(app.db, testData.tasks.existing.name);
     const { id } = existing;
     const response = await app.inject({
-      method: "GET",
-      url: app.reverse("editTask", { id }),
+      method: 'GET',
+      url: app.reverse('editTask', { id }),
       cookies,
     });
 
     expect(response.statusCode).toBe(200);
   });
 
-  it("edits a task", async () => {
+  it('edits a task', async () => {
     const existing = await findByName(app.db, testData.tasks.existing.name);
     const { id } = existing;
     const params = testData.tasks.edit;
     const response = await app.inject({
-      method: "PATCH",
-      url: app.reverse("editTask", { id }),
+      method: 'PATCH',
+      url: app.reverse('editTask', { id }),
       payload: {
         data: {
           name: params.name,
@@ -121,19 +110,19 @@ describe("test tasks CRUD", () => {
       .where(eq(tasksToLabels.taskId, task.id));
 
     const expected = {
-      ..._.omit(params, "labelIds"),
+      ..._.omit(params, 'labelIds'),
     };
     expect(task).toMatchObject(expected);
     expect(labelIds.map((label) => label.id)).toEqual(params.labelIds);
   });
 
-  it("deletes a task", async () => {
+  it('deletes a task', async () => {
     const beforeDeletion = await app.db.select().from(tasks);
     const [existing] = await app.db.select().from(tasks);
     const { id } = existing;
     const response = await app.inject({
-      method: "DELETE",
-      url: app.reverse("deleteTask", { id }),
+      method: 'DELETE',
+      url: app.reverse('deleteTask', { id }),
       cookies,
     });
 

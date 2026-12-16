@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
-import i18next from "i18next";
-import { labels } from "../db/schema.js";
+import { eq } from 'drizzle-orm';
+import i18next from 'i18next';
+import { labels } from '../db/schema.js';
 
 export const findById = async (db, id) => {
   const [label] = await db.select().from(labels).where(eq(labels.id, id));
@@ -14,8 +14,7 @@ export const findByName = async (db, name) => {
 
 export const create = (db, { name }) => db.insert(labels).values({ name });
 
-export const edit = (db, { name }, id) =>
-  db.update(labels).set({ name }).where(eq(labels.id, id));
+export const edit = (db, { name }, id) => db.update(labels).set({ name }).where(eq(labels.id, id));
 
 export const remove = async (db, id) =>
   await db.delete(labels).where(eq(labels.id, id)).returning();
@@ -24,10 +23,10 @@ export const remove = async (db, id) =>
  */
 export const validate = async (_db, data) => {
   const errors = {};
-  const name = data?.name ?? "";
+  const name = data?.name ?? '';
 
   if (name.length === 0) {
-    errors.name = [{ message: i18next.t("validation.labels.nameLength") }];
+    errors.name = [{ message: i18next.t('validation.labels.nameLength') }];
   }
 
   return errors;
