@@ -39,7 +39,7 @@
       </div>
       <div class="flex flex-row-reverse self-start items-center gap-2">
         <label for="showOnlyMine"><%= it.t('views.tasks.search.myTasks') %></label>
-        <input name="showOnlyMine" type="checkbox" ></input>
+        <input name="showOnlyMine" type="checkbox" id="showOnlyMine" ></input>
     </div>
       <%~ include("../mixins/submit", { value: it.t('views.tasks.search.show') }) %>
   </form>
