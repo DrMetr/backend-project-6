@@ -16,55 +16,34 @@ import { eq } from 'drizzle-orm';
 export default (app) => {
   app
     .get('/tasks', { name: 'tasks', preHandler: auth(app) }, async (req, reply) => {
-      const [allTasks, allUsers, allStatuses, allLabels] = await Promise.all([
-        app.db.select().from(tasksTable),
+      const [foundTasks, allUsers, allStatuses, allLabels] = await Promise.all([
+        search(app.db, req.query, req.user.id),
         app.db.select().from(usersTable),
         app.db.select().from(statusesTable),
         app.db.select().from(labelsTable),
       ]);
 
-      const searchOptions = {
+      const usersById = new Map(allUsers.map((user) => [user.id, user]));
+      const statusesById = new Map(allStatuses.map((s) => [s.id, s]));
+
+      const formatTask = (t) => ({
+        id: t.id,
+        createdAt: t.createdAt,
+        name: t.name,
+        creator: usersById.get(t.creatorId) ?? null,
+        executor: usersById.get(t.executorId) ?? null,
+        status: statusesById.get(t.statusId) ?? null,
+      });
+
+      const { status, label, executor, showOnlyMine } = req.query;
+
+      reply.render('tasks/index', {
+        tasks: foundTasks.map(formatTask),
         users: allUsers,
         statuses: allStatuses,
         labels: allLabels,
-      };
-
-      const tasksFormatted = await Promise.all(
-        allTasks.map(async (t) => {
-          return {
-            id: t.id,
-            createdAt: t.createdAt,
-            name: t.name,
-            creator: (await findUserById(app.db, t.creatorId)) ?? null,
-            executor: (await findUserById(app.db, t.executorId)) ?? null,
-            status: (await findStatusById(app.db, t.statusId)) ?? null,
-          };
-        }),
-      );
-      let { status, label, executor, showOnlyMine } = req.query;
-      const creator = req.user.id;
-
-      if (!status && !label && !executor && showOnlyMine !== 'on') {
-        reply.render('tasks/index', {
-          tasks: tasksFormatted,
-          ...searchOptions,
-          searchParams: { label, status, executor, showOnlyMine },
-        });
-      } else {
-        reply.render('tasks/index', {
-          tasks: await search(
-            tasksFormatted,
-            status,
-            label,
-            executor,
-            showOnlyMine,
-            creator,
-            app.db,
-          ),
-          ...searchOptions,
-          searchParams: { label, status, executor, showOnlyMine },
-        });
-      }
+        searchParams: { label, status, executor, showOnlyMine },
+      });
 
       return reply;
     })
@@ -117,10 +96,6 @@ export default (app) => {
         return reply;
       }
 
-      /*
-      const creator = await findUserById(app.db, creatorId);
-      const executor = await findUserById(app.db, executorId);
-      const status = await findStatusById(app.db, statusId);*/
       const labels = await app.db
         .select()
         .from(labelsTable)
@@ -149,7 +124,7 @@ export default (app) => {
     .post('/tasks', { preHandler: auth(app) }, async (req, reply) => {
       const data = { ...req.body.data, creator: req.user.id };
 
-      const errors = await validate(app.db, data);
+      const errors = validate(data);
 
       if (!_.isEmpty(errors)) {
         req.flash('error', i18next.t('flash.tasks.create.error'));
@@ -175,7 +150,7 @@ export default (app) => {
     })
     .patch('/tasks/:id/edit', { preHandler: auth(app) }, async (req, reply) => {
       const data = req.body.data;
-      const errors = await validate(app.db, data);
+      const errors = validate(data);
       const id = Number(req.params.id);
 
       if (!_.isEmpty(errors)) {

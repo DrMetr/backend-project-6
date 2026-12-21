@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, and, inArray } from 'drizzle-orm';
 import i18next from 'i18next';
 import { tasks, tasksToLabels } from '../db/schema.js';
 
@@ -67,7 +67,7 @@ export const edit = async (db, { name, labels, status, executor, description }, 
 
 export const remove = async (db, id) => await db.delete(tasks).where(eq(tasks.id, id)).returning();
 
-export const validate = async (db, data) => {
+export const validate = (data) => {
   const errors = {};
   const name = data?.name ?? '';
 
@@ -78,29 +78,35 @@ export const validate = async (db, data) => {
   return errors;
 };
 
-export const search = async (tasks, status, label, executor, showOnlyMine, creator, db) => {
-  [status, label, executor] = [status, label, executor]
+export const search = async (db, { status, label, executor, showOnlyMine }, creatorId) => {
+  const [statusId, labelId, executorId] = [status, label, executor]
     .map(Number)
     .map((param) => (param === 0 ? undefined : param));
-  if (executor) {
-    tasks = tasks.filter((task) => task.executor.id === executor);
-  }
-
-  if (status) {
-    tasks = tasks.filter((task) => task.status.id === status);
-  }
-
-  if (showOnlyMine === 'on') {
-    tasks = tasks.filter((task) => task.creator.id === creator);
-  }
-
-  if (label) {
-    const tasksLabels = (
-      await db.select().from(tasksToLabels).where(eq(tasksToLabels.labelId, label))
-    ).map(({ taskId }) => taskId);
-
-    tasks = tasks.filter((task) => tasksLabels.includes(task.id));
-  }
-
-  return tasks;
+  const foundTasks = db
+    .select({
+      id: tasks.id,
+      name: tasks.name,
+      statusId: tasks.statusId,
+      creatorId: tasks.creatorId,
+      executorId: tasks.executorId,
+      createdAt: tasks.createdAt,
+    })
+    .from(tasks)
+    .where(
+      and(
+        statusId ? eq(tasks.statusId, statusId) : undefined,
+        executorId ? eq(tasks.executorId, executorId) : undefined,
+        showOnlyMine === 'on' ? eq(tasks.creatorId, creatorId) : undefined,
+        labelId
+          ? inArray(
+              tasks.id,
+              db
+                .select({ taskId: tasksToLabels.taskId })
+                .from(tasksToLabels)
+                .where(eq(tasksToLabels.labelId, labelId)),
+            )
+          : undefined,
+      ),
+    );
+  return foundTasks;
 };
