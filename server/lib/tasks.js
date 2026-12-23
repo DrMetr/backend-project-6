@@ -1,6 +1,7 @@
 import { eq, and, inArray } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import i18next from 'i18next';
-import { tasks, tasksToLabels } from '../db/schema.js';
+import { tasks, statuses, users, tasksToLabels } from '../db/schema.js';
 
 export const findById = async (db, id) => {
   const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
@@ -79,19 +80,27 @@ export const validate = (data) => {
 };
 
 export const search = async (db, { status, label, executor, showOnlyMine }, creatorId) => {
+  const creators = alias(users, 'creator');
+  const executors = alias(users, 'executor');
   const [statusId, labelId, executorId] = [status, label, executor]
     .map(Number)
     .map((param) => (param === 0 ? undefined : param));
-  const foundTasks = db
+  const foundTasks = await db
     .select({
       id: tasks.id,
       name: tasks.name,
-      statusId: tasks.statusId,
-      creatorId: tasks.creatorId,
-      executorId: tasks.executorId,
+      status: statuses.name,
+      creator: { firstName: creators.firstName, lastName: creators.lastName },
+      executor: {
+        firstName: executors.firstName,
+        lastName: executors.lastName,
+      },
       createdAt: tasks.createdAt,
     })
     .from(tasks)
+    .innerJoin(statuses, eq(tasks.statusId, statuses.id))
+    .innerJoin(creators, eq(tasks.creatorId, creators.id))
+    .innerJoin(executors, eq(tasks.executorId, executors.id))
     .where(
       and(
         statusId ? eq(tasks.statusId, statusId) : undefined,

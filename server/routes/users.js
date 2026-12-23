@@ -50,6 +50,12 @@ export default (app) => {
       const errors = await validate(app.db, data, true);
       const id = Number(req.params.id);
 
+      if (id !== req.user.id) {
+        req.flash('error', i18next.t('flash.users.edit.authError'));
+        reply.redirect(app.reverse('users'));
+        return reply;
+      }
+
       if (!_.isEmpty(errors)) {
         req.flash('error', i18next.t('flash.users.edit.error'));
         reply.render('users/edit', {
